@@ -165,8 +165,13 @@ After a green build and before the QA post (D-049 in the workspace), two kinds o
   - Its other marks (`core`, `ui`, `wired`, `design`) are not this skill's: no tool derives them yet.
     When one plainly contradicts the build (`core: no` on a feature the stand serves from core), say
     so to Artem; do not set it.
-  - The `iteration` label is not this skill's either. When the feature carries none, or no value
-    exists for the current stage, say so: Artem names the iteration.
+  - Its `iteration` label is this skill's, and nobody is asked for a name: a build that opens
+    features starts an iteration. The value is `iteration: <stage> <n>`: the stage is the feature's
+    milestone (`Alpha`, `Beta`, `Parity`), `n` is one past the highest value that stage has
+    (`list_issue_labels team:"Features"`; `Beta 1` when it has none). When the value does not exist,
+    create it in the `iteration` group of `FEAT` with the description the others carry: the build's
+    version and date and its Core and Surfaces commits. Every feature of that stage the build opens
+    gets the same value (`addLabels`). Say the value in the report; do not ask for it.
   - Its description becomes QA's frame when a feature opens (`events-tracker-base` § Map, `FEAT`): what
     the user can do and in which variants, **Where:**, **QA focus**. If it is still the seeding text,
     draft the frame from the PRs that opened it, with the uncovered ways in from § 1 under

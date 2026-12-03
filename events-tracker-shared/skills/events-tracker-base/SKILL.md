@@ -197,7 +197,8 @@ partial / yes), `wired` (none / partial / yes), `tests` (green / red / none), `d
 no `ui` or `wired`. One mark has a fixed point where it is set: `tests`, from a test build's verdict, by
 `cutting-a-test-build` on a feature it moves to `Ready for QA` for the first time. No tool derives the others yet, so
 they can lag the code: read them as of their last update, and report one that contradicts a build instead of setting it. A sixth group, `iteration` (`iteration: Alpha 1`, ...), names the iteration that opened the
-feature; it is set when an iteration starts, never by a role plugin. Project label `area` marks the area projects.
+feature; `cutting-a-test-build` sets it on the features a test build opens (such a build starts an iteration, numbered
+within its stage), never a role plugin and never by asking for a name. Project label `area` marks the area projects.
 
 ### Priority
 
