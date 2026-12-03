@@ -13,11 +13,16 @@ short sentences, no filler, no long dashes.
    hosts QA uses), from when.
 2. **What to check.** The `ENG` issues this build carries that are now in `QA`, one line each:
    `ENG-N`, what changed in plain words, the `FEAT-N` it relates to. Group by feature when several
-   issues touch one.
+   issues touch one. A change whose PR names no `ENG` issue still goes here, under its feature: what
+   changed in plain words, from the PR, and the `FEAT-N`. A feature that is already `Released` and
+   changed in this build is named so QA looks at it again.
 3. **Features to look at again** (if any): features that were `QA failed`, whose fix this build
    carries, and that the skill has just moved back to `Ready for QA` (`procedure.md` § 5). Name them
    so QA rechecks them.
-4. **Newly opened features** (if `release.json` changed since the last build): `FEAT-N` and its title.
+4. **Newly opened features** (if `release.json` changed since the last build): `FEAT-N` and its
+   title, now `Ready for QA` (`procedure.md` § 5), where it shows (the console screen, the agent, the
+   public page), and one line on where to look closely: the ways in that no end-to-end scenario
+   covers (`procedure.md` § 1). No steps and no checklist.
 5. **Known problems**: what is broken on this build and already filed, with its `ENG-N`, so QA does
    not file it again.
 6. **The ask**: name the version in every bug report and comment about this build.
@@ -33,6 +38,9 @@ whoever needs them.
 Что проверить:
 - ENG-231: <что изменилось> (FEAT-3)
 - ENG-235: <что изменилось> (FEAT-167)
+
+Впервые открыто:
+- FEAT-90, <название>: <где смотреть>. Особенно <путь без сквозного сценария>.
 
 Известные проблемы: ENG-240 <коротко>, уже в работе.
 
