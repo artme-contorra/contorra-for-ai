@@ -17,6 +17,25 @@ Loaded from `cutting-a-test-build` → `SKILL.md`. Workflow names, inputs and co
   is not is a finding for the issue's owner (the PR did not name it, or the integration is not
   connected for that repository).
 - Proto: list what merged there too, but Proto is carried by the pin, not built.
+- **What the build opens.** Compare the opened set at Surfaces' `main` with the one at the last tag
+  (`release.json`, its path is in workflows.md; read each with
+  `gh api repos/<repo>/contents/<path>?ref=<ref> --jq .content | base64 --decode`). A feature in the
+  new set and not in the old one opens with this build; one that left the set closes. For each one
+  that opens, read its `FEAT` issue (status, stage, title) and say:
+  - **what it holds.** The prod gate wants every feature a build carries `QA passed` (`releasing` →
+    `gate.md`), so a feature that opens holds everything else in this build from prod until QA has
+    accepted it. When the build also carries something that should reach prod sooner (a fix QA is
+    waiting on, a small change for users), say so before the dispatch and ask Artem: build as it is,
+    or close the feature again by a PR first. Do not choose.
+  - **which ways in the scenarios cover.** Read the feature's cards in Surfaces'
+    `scenarios/catalogue/cards/` (`feature: "FEAT-N"`): the `via` of each card (the agent, the
+    console) and its `shows`. A way an organiser can take in the product that no card names (a format
+    the console offers and only the agent's path is carded, the create-event wizard, a net board) has
+    no end-to-end scenario: name each. It is not a stop; it goes to the QA post as where to look
+    closely (`qa-post.md`), and to Artem as a line.
+- A merged PR that names no `ENG` issue moves nothing in the tracker and puts nothing in `QA`. Name
+  such PRs to Artem; the post then takes what to check from the PR and the feature it names
+  (`qa-post.md`).
 
 Say what the build is for. Typical answers: "the fixes for ENG-231 and ENG-235 that QA is waiting on";
 "FEAT-12 opens (release.json changed in #230)"; "a week of small fixes, nothing QA is waiting on, can
@@ -127,13 +146,39 @@ wait". The last one is a reason not to build.
   dispatching again with the same inputs (§ 3), and said so. A code failure needs a fix PR and a new
   build. Plan, apply and prod runs are never re-run by the agent (workflows.md § Commands).
 
-## 5. What the build does not do
+## 5. Bringing `FEAT` up to date
+
+After a green build and before the QA post (D-049 in the workspace), two kinds of feature go to
+`Ready for QA`. For each: say which and why, move it, echo the result, name it in the QA post.
+
+- **A feature whose fix the build carries.** It is `QA failed` and a PR in this build fixes what QA
+  wrote (name the PR and the `ENG` issue).
+- **A feature the build opens for the first time** (§ 1, "What the build opens"). It is
+  `In development` (or `Planned`) and the stand now shows it. Before the move, read the build's
+  verdict: the `[verdict]` lines in the log of the run's scenarios job (the headline, then every
+  failed and every not reached cell, each named `<card id>/...`; the per-feature report stays on the
+  runner). The feature is green when none of those cells belongs to one of its cards (§ 1 found
+  them). It moves only then. With the move, set its `tests` mark to `tests: green` (`addLabels`
+  with `removeLabels` for the old value, never `labels`, which replaces the set): that mark is the
+  verdict's, and this is the point where a verdict exists. A feature with a failed or not reached
+  cell does not move: say which cell and leave it to Artem.
+  - Its other marks (`core`, `ui`, `wired`, `design`) are not this skill's: no tool derives them yet.
+    When one plainly contradicts the build (`core: no` on a feature the stand serves from core), say
+    so to Artem; do not set it.
+  - The `iteration` label is not this skill's either. When the feature carries none, or no value
+    exists for the current stage, say so: Artem names the iteration.
+  - Its description becomes QA's frame when a feature opens (`events-tracker-base` § Map, `FEAT`): what
+    the user can do and in which variants, **Where:**, **QA focus**. If it is still the seeding text,
+    draft the frame from the PRs that opened it, with the uncovered ways in from § 1 under
+    **QA focus**, and hand the draft to Artem with the post. Write it only on his yes.
+- A feature that left the opened set goes nowhere by this skill: closing a feature back to
+  `In development` is Artem's (`events-tracker-base` Invariant 6). Name it.
+
+## 6. What the build does not do
 
 - It moves no `ENG` status: the integration already moved merged 2.0 issues to `QA`, and QA moves them
   on after checking.
-- It moves one `FEAT` status, after a green build and before the QA post (D-049 in the workspace): a
-  feature that is `QA failed` and whose fix this build carries goes to `Ready for QA`. Say which and
-  why (the PR and the `ENG` issue that fix it), move them, echo the result, and name them in the QA
-  post. Nothing else: `QA passed` and `QA failed` are QA's, `Released` is `releasing`'s.
+- Its `FEAT` writes are the ones in § 5 and nothing else: `QA passed` and `QA failed` are QA's,
+  `Released` is `releasing`'s, every mark but `tests` on a feature it moves is left alone.
 - It does not touch prod and does not make the build a release. A release is a later step, on a build
   QA has checked (`releasing`).

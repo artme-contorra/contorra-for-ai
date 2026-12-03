@@ -161,7 +161,7 @@ One flow for every `2.0` issue. Linear's GitHub integration is connected to the 
 | `Unstaged` | backlog | no stage decided | the seeding; Artem for a new feature |
 | `Planned` | unstarted | in a stage, nothing built | Artem, when he gives it a stage |
 | `In development` | started | some mark has left `none` / `no` | the seeding, then the registry sync |
-| `Ready for QA` | started | opened: the test stand runs a build that shows it | the iteration procedure; `cutting-a-test-build` (`events-release` plugin), when a build carrying the fix of a `QA failed` feature is on test |
+| `Ready for QA` | started | opened: the test stand runs a build that shows it | `cutting-a-test-build` (`events-release` plugin), after a green build: a feature the build opens for the first time and its verdict shows green, and a `QA failed` feature whose fix the build carries |
 | `QA failed` | started | QA found an in-scope problem, written in a comment | QA |
 | `QA passed` | started | QA accepted it | QA |
 | `Released` | completed | in production | the `releasing` skill (`events-release` plugin), right after the prod apply of the build that carries it, the whole scope (invitations move nothing) |
@@ -194,7 +194,9 @@ No Type group on `DES`. No `UI` (design issues are by definition UI).
 
 **`FEAT`:** five single-select groups, derived from the code and never set by hand: `core` (yes / no), `ui` (none /
 partial / yes), `wired` (none / partial / yes), `tests` (green / red / none), `design` (approved / pending / none, from the screens' design review). A feature with no console element has
-no `ui` or `wired`. A sixth group, `iteration` (`iteration: Alpha 1`, ...), names the iteration that opened the
+no `ui` or `wired`. One mark has a fixed point where it is set: `tests`, from a test build's verdict, by
+`cutting-a-test-build` on a feature it moves to `Ready for QA` for the first time. No tool derives the others yet, so
+they can lag the code: read them as of their last update, and report one that contradicts a build instead of setting it. A sixth group, `iteration` (`iteration: Alpha 1`, ...), names the iteration that opened the
 feature; it is set when an iteration starts, never by a role plugin. Project label `area` marks the area projects.
 
 ### Priority
@@ -234,7 +236,8 @@ These hold across the entire tracker. Violations break downstream conventions.
 6. **`FEAT` statuses have owners.** QA moves `Ready for QA` to `QA passed` or `QA failed` and files findings into `ENG` `Triage`; Artem
    sets `Unstaged` and `Planned` (the stage), `Not porting`, and closes an opened feature back to `In development`;
    `In development`, `Ready for QA` and `Released`, the `iteration` label and every mark are an agent's at a sync
-   point or in the iteration and release procedures (`Released`: the `releasing` skill, after the prod apply);
+   point or in the iteration and release procedures (`Ready for QA` and the `tests` mark that goes with a first
+   opening: `cutting-a-test-build`, after a green build; `Released`: the `releasing` skill, after the prod apply);
    `Duplicate` is anyone's. A role plugin never sets a mark by hand.
 7. **2.0 statuses on `ENG` follow the code.** Linear's GitHub integration moves a `2.0` issue to `In Review` and
    `QA`; QA moves it to `Done` after checking it on test. No agent makes the integration's moves in its place
