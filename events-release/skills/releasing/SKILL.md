@@ -33,9 +33,30 @@ A release is a test build that passed, promoted unchanged: the same images, the 
 5. **Hand Artem the apply**, the same way, after he has read the plan. Artem starts it. When he says it ran (the run `Release apply · <version>`), read its outcome: every family job green, `Public hosts` green, `Tag` green and `prod/v<version>` on both repositories (`workflows.md` § Outputs). `Public hosts` red only on the host of a family that is `DEPLOY=off` (as `analytics.golfpad.events` at 2.2.5) is the check's known gap, not a failed release: every family job green means prod runs the version; say that the `prod/v` tag was not written and that the version's other hosts answered it. A family job that failed to start its revision is not fixed by a rerun (`workflows.md` § Outputs): the new revision is Artem's to force, then the failed jobs are rerun. Any other red apply is reported job by job: which families moved, what prod runs now (a red family job may have replaced its service: read its log as `workflows.md` § Outputs says), and that no `prod/v` tag was written. Prod then stays mixed, with no rollback in the workflows. Propose the next step: a fix PR, a new test build, a new plan and apply of that build; and, if users can see the mixed state, a draft notice for Artem. The same runner check as for the plan applies before Artem starts it. The apply follows the latest completed plan of the version; if it refuses, say whether that plan's `Summary` failed. After a cancel, check Core's `Deploy ... → prod · <version>` runs, which a cancel does not stop. Never re-run it or any job of it; a rerun is Artem's, like the start. A `prod/v` tag is never moved, so a second apply of an already tagged version deploys and then fails at its tag. The first real sign-in on prod is Artem's (there is no prod test account).
 6. **After a green apply**: read prod against `references/prod-checklist.md` § After the apply, move the whole scope's `FEAT` features to `Released`, and draft the team post. `references/after-apply.md`.
 
+## A mobile-only release
+
+The mobile BFF may reach prod without the rest of a build (D-060 in the workspace), because it reads the 1.0
+Firebase project and calls no Core rpc. It is the one case where Artem dispatches Surfaces' `deploy.yml` himself;
+the agent still never runs it.
+
+1. **Name the build and check the condition.** A test build `2.<stage>.<build>` already on test, whose mobile part
+   was checked with the GolfPad app. Between the version prod's mobile runs and this one, read the mobile code and
+   its prod values (`surfaces/mobile/`, `shared/edge-core/`): no call to a Core rpc, nothing in the session leg that
+   prod's identity cannot answer, no new secret, grant or host in `surfaces/mobile/deploy/`. If one fails, the
+   exception does not hold: say so and go back to a full release.
+2. **Hand Artem the dry run**: `gh workflow run deploy.yml --repo maivanov/Contorra-Events-Surfaces --ref main -f
+   target=prod -f family=mobile -f version=<version> -f dry_run=true`. When he says it ran (the run
+   `Deploy mobile → prod · <version> · dry run`), read its log against what the mobile changes predict, as § Steps 4
+   reads a family's diff.
+3. **Hand Artem the deploy**, the same command with `dry_run=false`, and read its outcome as § Steps 5 reads a family
+   job (`workflows.md` § Outputs).
+4. **After it**: prod is mixed on purpose (mobile at the new version, the rest at the last full release); no
+   `prod/v` tag is written. Draft the timeline line for Artem and a short note to the app's developer. No `FEAT`
+   move: the mobile family opens no feature of the console.
+
 ## Rules
 
-- **Only Artem starts plan and apply.** The agent hands links and commands and never runs them, even if its `gh` login could. It also never runs `gh run rerun` or `gh run cancel` on a plan, apply or prod deploy run (Core's dispatched runs included), nor `gh workflow run deploy.yml`: a rerun is handed to Artem like the start. The workflows refuse every account but the release owner (Artem's, set in the repositories' `RELEASE_OWNER` variable), in every prod job, but they cannot tell Artem from an agent using his login; this rule is what holds.
+- **Only Artem starts plan and apply.** The agent hands links and commands and never runs them, even if its `gh` login could. It also never runs `gh run rerun` or `gh run cancel` on a plan, apply or prod deploy run (Core's dispatched runs included), nor `gh workflow run deploy.yml` (Artem's own dispatch of it is § A mobile-only release): a rerun is handed to Artem like the start. The workflows refuse every account but the release owner (Artem's, set in the repositories' `RELEASE_OWNER` variable), in every prod job, but they cannot tell Artem from an agent using his login; this rule is what holds.
 - **No cloud call by any route.** Everything that touches prod runs in the workflows. No deployer shell, no `gcloud`, no desk deploy as a fallback. If a workflow is missing or cannot reach prod (it stops until `RELEASE_OWNER`, prod's federation variables in both repositories and a `CROSS_REPO_TOKEN` acting as the release owner are in place, `workflows.md` § Preconditions), stop and report which.
 - **The agent sends nothing.** The team post is a draft for Artem.
 - **Tracker writes are limited to `FEAT` `Released`**, after a green apply, on Artem's yes to the list. No `ENG` status moves: on 2.0 they are Linear's GitHub integration's and QA's (`events-tracker-base` § Statuses → ENG flow on 2.0). No mark is set by hand. Linear Releases are not used.
