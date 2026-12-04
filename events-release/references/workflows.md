@@ -45,7 +45,9 @@ What the workflows call, already named by earlier steps:
 The deploy order: Core (core, then identity, migrations with core), then the Surfaces families
 edge-mcp, edge-analytics, web (the BFF, then the console), mobile. Every family deploys only through
 these workflows, the mobile BFF included: it rides every build from `main`, and nobody deploys it by
-hand beside them.
+hand beside them. One exception (D-060 in the workspace): the mobile family alone may reach prod by
+Artem's dispatch of Surfaces' `deploy.yml` with `target=prod`, `family=mobile` and a tested version, a dry
+run first. It writes no `prod/v` tag and runs no plan gate (`releasing` § A mobile-only release).
 
 A family's values file for an environment may say `DEPLOY=off` (Surfaces #233): its `deploy.sh` then
 says the family is off there and exits green before any cloud call. `edge-analytics` is off on test and
