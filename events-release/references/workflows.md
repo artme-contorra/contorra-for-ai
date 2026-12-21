@@ -40,7 +40,12 @@ What the workflows call, already named by earlier steps:
 - `tooling/release/tag.sh` in Surfaces: numbers and tags Core and Surfaces as one pair (Proto gets no
   product version).
 - `tooling/delivery/lib.sh` in Core and in Surfaces: the per-family build and deploy (§ Images).
-- `surfaces/web/client/src/shared/flags/release.json` in Surfaces: the opened `FEAT` features.
+- `surfaces/web/client/src/shared/flags/release.json` in Surfaces: the open `FEAT` features, in two
+  lists. `opened` is open on prod, and so on test. `openedOnTest` is open on test only; a file
+  without it (an older tag) has none. Prod's set is `opened`; test's set is both lists. A feature in
+  neither is closed everywhere.
+- `core/deploy/env/prod.env` and `test.env` in Core: a `CORE_SWITCH_*` line is a behaviour of Core
+  that is on (`true`) or off (`false`, or the line absent) in that environment.
 
 The deploy order: Core (core, then identity, migrations with core), then the Surfaces families
 edge-mcp, edge-analytics, web (the BFF, then the console), mobile. Every family deploys only through

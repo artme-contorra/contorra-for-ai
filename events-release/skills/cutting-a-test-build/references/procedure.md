@@ -17,16 +17,20 @@ Loaded from `cutting-a-test-build` → `SKILL.md`. Workflow names, inputs and co
   is not is a finding for the issue's owner (the PR did not name it, or the integration is not
   connected for that repository).
 - Proto: list what merged there too, but Proto is carried by the pin, not built.
-- **What the build opens.** Compare the opened set at Surfaces' `main` with the one at the last tag
-  (`release.json`, its path is in workflows.md; read each with
-  `gh api repos/<repo>/contents/<path>?ref=<ref> --jq .content | base64 --decode`). A feature in the
-  new set and not in the old one opens with this build; one that left the set closes. For each one
-  that opens, read its `FEAT` issue (status, stage, title) and say:
-  - **what it holds.** The prod gate wants every feature a build carries `QA passed` (`releasing` →
-    `gate.md`), so a feature that opens holds everything else in this build from prod until QA has
-    accepted it. When the build also carries something that should reach prod sooner (a fix QA is
-    waiting on, a small change for users), say so before the dispatch and ask Artem: build as it is,
-    or close the feature again by a PR first. Do not choose.
+- **What the build opens.** `release.json` holds two lists (workflows.md § The workflows by role):
+  test's set is `opened` plus `openedOnTest`, prod's set is `opened`. Read the file at Surfaces' `main`
+  and at the last tag (`gh api repos/<repo>/contents/<path>?ref=<ref> --jq .content | base64 --decode`)
+  and compare both sets:
+  - **Opens on test**: in test's set now and not at the last tag. One that left test's set closes.
+  - **Opens on prod with the release of this build**: in `opened` now and not at the last tag. It
+    should already be `QA passed`; if it is not, it is a release ahead of QA and Artem's call, so say so
+    before the dispatch.
+  For each one that opens on test, read its `FEAT` issue (status, stage, title) and say:
+  - **what it holds.** Nothing, while it is in `openedOnTest`: the prod gate's scope is what opens on
+    prod (`releasing` → `gate.md`), so a feature open on test only does not keep the rest of the build
+    from prod. A feature that went straight into `opened` without `QA passed` does hold the release:
+    say so before the dispatch and ask Artem whether it should be in `openedOnTest` instead. Do not
+    choose.
   - **which ways in the scenarios cover.** Read the feature's cards in Surfaces'
     `scenarios/catalogue/cards/` (`feature: "FEAT-N"`): the `via` of each card (the agent, the
     console) and its `shows`. A way an organiser can take in the product that no card names (a format
@@ -38,7 +42,7 @@ Loaded from `cutting-a-test-build` → `SKILL.md`. Workflow names, inputs and co
   (`qa-post.md`).
 
 Say what the build is for. Typical answers: "the fixes for ENG-231 and ENG-235 that QA is waiting on";
-"FEAT-12 opens (release.json changed in #230)"; "a week of small fixes, nothing QA is waiting on, can
+"FEAT-12 opens on test (release.json changed in #230)"; "a week of small fixes, nothing QA is waiting on, can
 wait". The last one is a reason not to build.
 
 ## 2. What would stop the workflow
@@ -153,7 +157,7 @@ After a green build and before the QA post (D-049 in the workspace), two kinds o
 
 - **A feature whose fix the build carries.** It is `QA failed` and a PR in this build fixes what QA
   wrote (name the PR and the `ENG` issue).
-- **A feature the build opens for the first time** (§ 1, "What the build opens"). It is
+- **A feature the build opens on test for the first time** (§ 1, "What the build opens"). It is
   `In development` (or `Planned`) and the stand now shows it. Before the move, read the build's
   verdict: the `[verdict]` lines in the log of the run's scenarios job (the headline, then every
   failed and every not reached cell, each named `<card id>/...`; the per-feature report stays on the
@@ -176,7 +180,9 @@ After a green build and before the QA post (D-049 in the workspace), two kinds o
     the user can do and in which variants, **Where:**, **QA focus**. If it is still the seeding text,
     draft the frame from the PRs that opened it, with the uncovered ways in from § 1 under
     **QA focus**, and hand the draft to Artem with the post. Write it only on his yes.
-- A feature that left the opened set goes nowhere by this skill: closing a feature back to
+- A feature that only moved from `openedOnTest` to `opened` opens on prod with the release, not
+  here: it moves nowhere by this skill (`releasing` moves it to `Released` after the apply). Name it.
+- A feature that left test's set goes nowhere by this skill: closing a feature back to
   `In development` is Artem's (`events-tracker-base` Invariant 6). Name it.
 
 ## 6. What the build does not do
