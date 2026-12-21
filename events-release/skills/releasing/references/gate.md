@@ -9,11 +9,25 @@ Loaded from `releasing` → `SKILL.md` steps 2 to 4. Commands and the workflow n
   `workflows.md` § Outputs says; the test-build run's summary is not readable with `gh run view`).
   Read `release.json` at that commit:
   `gh api repos/maivanov/Contorra-Events-Surfaces/contents/surfaces/web/client/src/shared/flags/release.json?ref=<sha> --jq .content | base64 --decode`.
-- The scope is the features opened there that are not yet `Released` in `FEAT` (`get_issue` on each,
-  or `list_issues team:"Features"` and match). A feature already `Released` by an earlier version is
-  carried, not released again.
-- Cross-check with the manifest's merged PRs: a PR that names a `FEAT-N` not in `release.json` touches
-  a closed feature; say so, it is not in scope.
+- The file holds two lists (`workflows.md` § The workflows by role). The scope is **what opens on prod
+  with this release**:
+  - the features in `opened` at the build that are not in `opened` at the version prod's Surfaces runs
+    (the latest `prod/v2.*` tag; if a family went to prod alone since, the version that deploy named;
+    ask Artem when unsure). Check each against `FEAT` (`get_issue`, or `list_issues team:"Features"`
+    and match): one already `Released` is carried, not released again;
+  - every `CORE_SWITCH_*` line of `core/deploy/env/prod.env` that is `true` at the build and was not at
+    the version prod's Core runs. Name what each turns on (Core's `CLAUDE.md` and the PR that added it).
+- A feature in `openedOnTest` is not in scope and holds nothing: prod will not show it. Name these in
+  one line as "on test only".
+- What closes on prod is said too: a feature that left `opened`, a `CORE_SWITCH_*` line that went from
+  `true` to `false`. A `CORE_SWITCH_*` line that disappeared is a closing only if Core's `ServerConfig`
+  at the build still reads the key; gone from both, the switch was removed after it opened and nothing
+  changes on prod.
+- The scope can be empty: a release that opens nothing (fixes, closed code, what ships live). Part 1 is
+  then green by having nothing to check; say "nothing opens on prod" instead of an empty list.
+- Cross-check with the manifest's merged PRs: a PR that names a `FEAT-N` in neither list touches a
+  closed feature; say so, it is not in scope. Read the list also for what changes prod without opening
+  a feature (a fix, a changed behaviour with no switch): name those to Artem as "ships live".
 
 ## Part 0: the build's scenarios on test
 
@@ -44,7 +58,8 @@ Loaded from `releasing` → `SKILL.md` steps 2 to 4. Commands and the workflow n
 
 - Read `ENG` `Triage` (`list_issues team:"Events Engineering" state:"Triage"`), and the open `2.0`
   issues related to a feature in scope at any status before `Done`.
-- A blocker is a defect that breaks a feature in scope for its users, or loses or corrupts data. If
+- A blocker is a defect that breaks a feature in scope for its users, or one already `Released` that
+  this build's PRs touch, or loses or corrupts data. If
   the host workspace defines blocking more precisely (a triage skill or a decision record), that
   definition wins.
 - For each candidate, say whether it is a blocker and why, in one line. Anything still unswept in

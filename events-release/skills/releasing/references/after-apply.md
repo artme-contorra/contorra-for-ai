@@ -6,7 +6,14 @@ alone is the test build).
 
 ## 1. `FEAT` features to `Released`
 
-- The list is the scope from `gate.md`: the features this version carries that were not `Released`.
+- The list is the scope from `gate.md`: the features that opened on prod with this version (in
+  `opened` at the build, not `Released` before). A feature in `openedOnTest` stays where it is.
+- **Removal due.** A feature keeps its marks in the code after it opens on prod, so it can be closed
+  again by one line; they are deleted two prod releases later. After the moves, name to Artem every
+  feature that was already in `opened` at the two previous `prod/v2.*` tags and still has a
+  `mark("FEAT-N"` in Surfaces at this tag (`git grep` in a checkout at the tag), and every
+  `CORE_SWITCH_*` line that has been `true` in `prod.env` for as long. Removing them is a PR in each
+  repository, not this skill's.
 - The whole scope moves right after the green apply (D-049 in the workspace): `Released` means on
   prod, not "invitations sent". A feature shipped under a known issue (not `QA passed`) moves too; the
   known issue in the release record says what was not checked. A `Public hosts` red only on a family

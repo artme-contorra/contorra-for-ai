@@ -19,7 +19,7 @@ short sentences, no filler, no long dashes.
 3. **Features to look at again** (if any): features that were `QA failed`, whose fix this build
    carries, and that the skill has just moved back to `Ready for QA` (`procedure.md` § 5). Name them
    so QA rechecks them.
-4. **Newly opened features** (if `release.json` changed since the last build): `FEAT-N` and its
+4. **Newly opened features** (if test's set in `release.json` changed since the last build): `FEAT-N` and its
    title, now `Ready for QA` (`procedure.md` § 5), where it shows (the console screen, the agent, the
    public page), and one line on where to look closely: the ways in that no end-to-end scenario
    covers (`procedure.md` § 1). No steps and no checklist.
