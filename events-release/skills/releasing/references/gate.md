@@ -18,7 +18,9 @@ Loaded from `releasing` → `SKILL.md` steps 2 to 4. Commands and the workflow n
   - every `CORE_SWITCH_*` line of `core/deploy/env/prod.env` that is `true` at the build and was not at
     the version prod's Core runs. Name what each turns on (Core's `CLAUDE.md` and the PR that added it).
 - A feature in `openedOnTest` is not in scope and holds nothing: prod will not show it. Name these in
-  one line as "on test only".
+  one line as "on test only", each with its `FEAT` status. One that is already `QA passed` could have
+  opened with this release and does not: say so, it opens by a one-line PR and the next build
+  (`cutting-a-test-build` → `procedure.md` § 1).
 - What closes on prod is said too: a feature that left `opened`, a `CORE_SWITCH_*` line that went from
   `true` to `false`. A `CORE_SWITCH_*` line that disappeared is a closing only if Core's `ServerConfig`
   at the build still reads the key; gone from both, the switch was removed after it opened and nothing

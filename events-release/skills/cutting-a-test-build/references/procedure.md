@@ -37,6 +37,13 @@ Loaded from `cutting-a-test-build` → `SKILL.md`. Workflow names, inputs and co
     the console offers and only the agent's path is carded, the create-event wizard, a net board) has
     no end-to-end scenario: name each. It is not a stop; it goes to the QA post as where to look
     closely (`qa-post.md`), and to Artem as a line.
+- **What waits to open on prod.** Read the `FEAT` status of every feature in `openedOnTest`
+  (`get_issue`). One that is `QA passed` is ready for prod and nothing opens it by itself: name it
+  before the dispatch and offer the pull request that opens it, so this build carries it and the next
+  release puts it on prod. That PR moves the feature from `openedOnTest` to `opened` in Surfaces'
+  `release.json`, and, when the feature has a `CORE_SWITCH_*` setting, a second one in Core turns the
+  line on in `core/deploy/env/prod.env`. Prepare them only on Artem's yes, each by its repository's own
+  procedure; he merges. One that is `QA failed` or still `Ready for QA` stays where it is.
 - A merged PR that names no `ENG` issue moves nothing in the tracker and puts nothing in `QA`. Name
   such PRs to Artem; the post then takes what to check from the PR and the feature it names
   (`qa-post.md`).
@@ -157,8 +164,10 @@ After a green build and before the QA post (D-049 in the workspace), two kinds o
 
 - **A feature whose fix the build carries.** It is `QA failed` and a PR in this build fixes what QA
   wrote (name the PR and the `ENG` issue).
-- **A feature the build opens on test for the first time** (§ 1, "What the build opens"). It is
-  `In development` (or `Planned`) and the stand now shows it. Before the move, read the build's
+- **A feature open on test that QA has not been given yet.** It is in test's set at this build, it
+  is `In development` (or `Planned`), and the stand shows it. Usually the build opens it for the first
+  time (§ 1, "What the build opens"); it is also one an earlier build opened whose scenarios were red,
+  so it never moved. Read the status, not only the difference from the last tag. Before the move, read the build's
   verdict: the `[verdict]` lines in the log of the run's scenarios job (the headline, then every
   failed and every not reached cell, each named `<card id>/...`; the per-feature report stays on the
   runner). The feature is green when none of those cells belongs to one of its cards (§ 1 found
@@ -169,8 +178,8 @@ After a green build and before the QA post (D-049 in the workspace), two kinds o
   - Its other marks (`core`, `ui`, `wired`, `design`) are not this skill's: no tool derives them yet.
     When one plainly contradicts the build (`core: no` on a feature the stand serves from core), say
     so to Artem; do not set it.
-  - Its `iteration` label is this skill's, and nobody is asked for a name: a build that opens
-    features starts an iteration. The value is `iteration: <stage> <n>`: the stage is the feature's
+  - Its `iteration` label is this skill's, and nobody is asked for a name: a build that gives
+    QA features for the first time starts an iteration. The value is `iteration: <stage> <n>`: the stage is the feature's
     milestone (`Alpha`, `Beta`, `Parity`), `n` is one past the highest value that stage has
     (`list_issue_labels team:"Features"`; `Beta 1` when it has none). When the value does not exist,
     create it in the `iteration` group of `FEAT` with the description the others carry: the build's
